@@ -1,0 +1,60 @@
+/* Espace connecté : barre claire et formulaires en cartes */
+html:not(.dark) #root .workspace-body { background:linear-gradient(180deg,#cfe9ff,#f4f7ff 14rem); min-height:100vh; }
+html:not(.dark) #root .sidebar { background:#fff; border-inline-end:1px solid #d5ddef; scrollbar-color:#c5cfe6 transparent; }
+html:not(.dark) #root .sidebar .brand { color:#0b1b4d; }
+html:not(.dark) #root .sidebar .nav-group > span, html:not(.dark) #root .sidebar p { color:#52618a; }
+html:not(.dark) #root .sidebar p { border-color:#d5ddef; }
+html:not(.dark) #root .sidebar nav a { color:#0b1b4d; min-height:2.75rem; }
+html:not(.dark) #root .sidebar nav a:hover { background:#e8f3ff; color:#0b1b4d; }
+html:not(.dark) #root .sidebar nav a[aria-current="page"] { background:#0b1b4d; color:#fff; box-shadow:none; }
+html:not(.dark) #root .sidebar .menu-toggle { background:#0b1b4d; color:#fff; }
+html:not(.dark) #root .sidebar :focus-visible { outline-color:#1267ff; }
+html:not(.dark) #root .workspace-header { background:rgb(255 255 255/.92); border:1px solid #d5ddef; border-radius:99px; margin:.75rem; padding:.5rem 1.25rem; box-shadow:0 6px 20px rgb(11 27 77/.08); }
+html:not(.dark) #root .topbar-title { color:#0b1b4d; font-family:Georgia,"Times New Roman",serif; font-weight:400; font-size:1.5rem; }
+html:not(.dark) #root .workspace form { gap:1.1rem; }
+html:not(.dark) #root .workspace .card:has(form) { background:#fff; border:1px solid #d5ddef; border-top:5px solid #1267ff; border-radius:12px; padding:clamp(1rem,3vw,2rem); box-shadow:0 10px 30px rgb(11 27 77/.07); }
+html:not(.dark) #root .workspace label { color:#0b1b4d; gap:.4rem; }
+html:not(.dark) #root .workspace :is(input:not([type=checkbox],[type=radio]),select,textarea) { min-height:3rem; background:#f7f9ff; border:1.5px solid #c5cfe6; border-radius:8px; padding:.65rem .85rem; }
+html:not(.dark) #root .workspace :is(input,select,textarea):focus { background:#fff; border-color:#1267ff; box-shadow:0 0 0 4px rgb(18 103 255/.15); }
+html:not(.dark) #root .workspace [aria-invalid="true"] { border-color:#b42318; }
+html:not(.dark) #root .workspace input[type=file] { border-style:dashed; }
+html:not(.dark) #root .workspace form > button { min-height:2.9rem; padding-inline:1.6rem; }
+@media(max-width:700px){ html:not(.dark) #root .workspace-header { border-radius:14px; } html:not(.dark) #root .workspace form > button { justify-self:stretch; } }
+
+/* Bannière : ciel quadrillé et personnage */
+#root .workspace-overview { position:relative; min-height:15rem; padding:2rem 12rem 2rem 2rem; border-radius:14px; color:#0b1b4d; background:linear-gradient(#0b1b4d14 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,#0b1b4d14 1px,transparent 1px) 0 0/44px 44px,#cfe9ff; }
+#root .workspace-overview::before, #root .workspace-overview::after { display:none; }
+#root .workspace-overview :is(h1,p,a) { color:#0b1b4d; }
+#root .workspace-overview h1 { font-family:Georgia,"Times New Roman",serif; font-weight:400; font-size:clamp(2rem,4vw,3.2rem); }
+.overview-art { position:absolute; right:2rem; bottom:0; height:92%; width:9rem; }
+/* Parcours relié, façon tableau collaboratif */
+.journey { display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between; background:linear-gradient(#1267ff,#1267ff) center/100% 3px no-repeat; }
+#root .journey a { display:flex; align-items:center; gap:.6rem; min-height:2.9rem; padding:.5rem 1.1rem; border-radius:99px; background:#0b1b4d; color:#fff; text-decoration:none; }
+#root .journey a:hover { background:#1267ff; }
+/* Indicateurs : cartes pétrole */
+#root .workspace-main :is(.indicator,.coordinator-metrics > div) { background:#073b4c; color:#fff; border:0; border-radius:10px; box-shadow:none; }
+#root .workspace-main :is(.indicator,.coordinator-metrics > div) :is(span,a,strong,small) { color:#fff; }
+#root .workspace-main .dashboard-panel { border:1px solid #c5cfe6; border-radius:14px; box-shadow:0 10px 30px rgb(11 27 77/.08); }
+/* Sans emoji */
+#root .workspace-header .header-notice::before, #root .profile-menu summary::before { content:none; }
+@media(max-width:700px){ #root .workspace-overview { padding:1.5rem; } .overview-art { display:none; } .journey { background:none; } }
+
+
+/* Identité marine et or */
+html:not(.dark) #root .sidebar { background:#101b45; border:0; }
+html:not(.dark) #root .sidebar :is(.brand,.nav-group > span,p,nav a) { color:#fff; }
+html:not(.dark) #root .sidebar nav a[aria-current="page"] { background:#f5b82e; color:#101b45; }
+#root .workspace-overview { padding:2rem; color:#fff; background:linear-gradient(90deg,#101b45 50%,#101b4566),url('./assets/campus2.png') center/cover; }
+#root .workspace-overview :is(h1,p,a) { color:#fff; font-family:inherit; }
+#root .workspace-main :is(.indicator,.coordinator-metrics > div) { background:#101b45; border-top:4px solid #f5b82e; }
+#root .workspace-main table { border-collapse:separate; border-spacing:0; border:1px solid #cddaf0; border-radius:12px; }
+#root .workspace-main th { background:#101b45; color:#fff; text-align:start; }
+#root .workspace-main :is(th,td) { padding:.85rem 1rem; }
+
+/* Barre latérale et en-tête, version studio */
+html:not(.dark) #root .sidebar { background:radial-gradient(circle at 0 0,#2563eb99,transparent 45%),#101b45; }
+#root .sidebar nav a { border-radius:14px; transition:transform .2s, background-color .2s; }
+#root .sidebar nav a:hover { transform:translateX(5px); }
+#root .sidebar nav a[aria-current="page"] { box-shadow:0 8px 22px #f5b82e55; }
+#root .workspace-header { position:sticky; top:.75rem; z-index:8; backdrop-filter:blur(14px); border-radius:18px; box-shadow:0 12px 30px #101b4518; }
+@media(prefers-reduced-motion:reduce){ #root .sidebar nav a { transition:none; } }

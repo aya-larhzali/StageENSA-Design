@@ -1,0 +1,26 @@
+# Copier vers config/stageensa-local.properties (non versionné) et le charger explicitement avec
+# --spring.config.additional-location=file:./config/stageensa-local.properties,
+# ou définir les variables d'environnement STAGEENSA_DB_URL, STAGEENSA_DB_USER, STAGEENSA_DB_PASSWORD.
+# Ne jamais commiter de mot de passe réel.
+
+STAGEENSA_DB_URL=jdbc:mysql://localhost:3306/stageensa?connectionTimeZone=UTC
+STAGEENSA_DB_USER=stageensa
+STAGEENSA_DB_PASSWORD=<MOT_DE_PASSE_DEV>
+
+# Bootstrap idempotent du premier coordinateur (fournir localement, jamais versionné dans Git)
+# stageensa.bootstrap.enabled=true
+# stageensa.bootstrap.email=coordinateur@example.test
+# stageensa.bootstrap.password=<MOT_DE_PASSE_COORDINATEUR>
+# stageensa.bootstrap.nom=Coordination
+# stageensa.bootstrap.prenom=Coordinateur
+# stageensa.bootstrap.filiere=IID
+
+# Choisir un répertoire privé, accessible uniquement au compte serveur.
+# STAGEENSA_UPLOAD_DIR=./stageensa-uploads
+
+# Pour Mailpit local avec des destinataires fictifs uniquement.
+# STAGEENSA_MAIL_ENABLED=true
+# STAGEENSA_SMTP_HOST=127.0.0.1
+# STAGEENSA_SMTP_PORT=1025
+# Coordinateur actif habilité à clôturer une année pour toutes les filières.
+# stageensa.archive.coordinator-email=

@@ -1,0 +1,47 @@
+# Build outputs and local verification
+/target/
+/build/
+/dist/
+/output/
+/lib/
+*.war
+*.jar
+
+# Local configuration & secrets (never commit)
+build.properties
+backend/src/main/resources/application-local.properties
+config/stageensa-local.properties
+/config/runtime.properties
+*.local.properties
+.env
+.env.*
+!.env.example
+*.local.json
+*.local.ini
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+/backups/
+/private/
+*.sql.gz
+*.sql.dump
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+.npm-cache/
+.phase02-local/
+.phase03-local/
+stageensa-uploads/
+
+# IDE & OS
+.classpath
+.project
+.settings/
+*.iml
+.idea/
+*.log
+Thumbs.db
+.DS_Store

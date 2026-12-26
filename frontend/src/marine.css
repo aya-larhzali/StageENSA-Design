@@ -1,0 +1,36 @@
+/* Marine et bleu ciel quadrillé */
+html #root{--marine:#101b45;--ciel:#f3f9ff;--trait:#101b450d;--serif:"Fraunces Variable",Georgia,serif}
+html:not(.dark) #root .workspace-body{background:linear-gradient(var(--trait) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,var(--trait) 1px,transparent 1px) 0 0/40px 40px,var(--ciel)}
+html:not(.dark) #root .workspace-main a:not(.see,.indicator),html #root .jx .access .card a{color:var(--marine)}
+html #root#root .workspace-main :is(h1,h2),html #root#root .jx .access .card h2{font-family:var(--serif);font-weight:600;letter-spacing:-.015em}
+html:not(.dark) #root#root .workspace button:not(.secondary):not(.sidebar button):not(th button){background:var(--marine);color:#fff}
+
+html #root .recruitment-grid{grid-template-columns:repeat(auto-fill,minmax(min(19rem,100%),1fr));gap:1.25rem}
+html #root#root .workspace-main .offer-card{display:flex;flex-direction:column;gap:.75rem;padding:1.6rem;border:1px solid #cfdcf0;border-radius:20px;color:var(--marine);background:linear-gradient(var(--trait) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--trait) 1px,transparent 1px) 0 0/24px 24px,#f8fbff;box-shadow:0 10px 26px #101b4512;transition:transform .2s,box-shadow .2s}
+html #root#root .workspace-main .offer-card:hover{transform:translateY(-4px);box-shadow:0 18px 38px #101b4524}
+html #root .offer-card > *{margin:0}
+html #root .offer-card .offer-type{align-self:start;padding:.3rem .8rem;border-radius:99px;background:var(--marine);color:#fff;font-size:.8rem}
+html #root#root .offer-card h2{font-size:1.55rem;line-height:1.2}
+html #root#root .offer-card h2 a{color:var(--marine);text-decoration:none}
+html #root .offer-card :is(.badge,[class*="status"]){align-self:start;background:#e3f0ff;color:var(--marine);border:1px solid #bcd7f7}
+html #root#root .offer-card .deadline.calm{--c:var(--marine);color:var(--marine)}
+html #root .offer-card .see{margin-top:auto;display:flex;justify-content:center;align-items:center;gap:.5rem;min-height:48px;border-radius:14px;background:var(--marine);color:#fff;text-decoration:none;font-weight:700}
+html #root .offer-card .see:hover{box-shadow:0 5px 0 #f5b82e}
+html.dark #root#root .workspace-main .offer-card{background:#151c30;color:#eef2ff;border-color:#2b3658}
+html.dark #root#root .offer-card :is(h2 a,.deadline.calm){--c:#f5b82e;color:#eef2ff}
+@media(prefers-reduced-motion:reduce){html #root#root .workspace-main .offer-card{transition:none}}
+
+/* Parcours : texte lisible sur les boutons marine */
+html #root#root .workspace-main .journey a, html #root#root .workspace-main .journey a :is(svg,span){color:#fff}
+html #root#root .workspace-main .journey a:hover{background:#24356f;color:#fff}
+
+/* Connexion et inscription : relief doux, taille inchangée */
+html #root#root#root .jx .access .card{background:#ecf0f3;border:0;border-radius:18px;box-shadow:14px 14px 30px #8696b866,-10px -10px 24px #fff}
+html #root#root#root .jx .access .card :is(input,select):not([type=checkbox]){background:#ecf0f3;border:0;border-radius:99px;padding-inline:1.3rem;box-shadow:inset 4px 4px 9px #8696b880,inset -4px -4px 9px #fff}
+html #root#root#root .jx .access .card :is(input,select):focus{background:#ecf0f3;outline:2px solid #101b45;outline-offset:2px}
+html #root#root#root .jx .access .card input:user-invalid{outline:2px solid #b3261e}
+html #root#root#root .jx .access .card form > button{display:flex;justify-content:center;align-items:center;gap:.5rem;background:#101b45;border-radius:99px;box-shadow:6px 6px 14px #8696b880,-4px -4px 10px #fff}
+html #root#root#root .jx .access .filled progress{appearance:none;height:10px;border:0;border-radius:99px;overflow:hidden;background:#ecf0f3;box-shadow:inset 2px 2px 5px #8696b880,inset -2px -2px 5px #fff}
+.jx .access .filled progress::-webkit-progress-bar{background:transparent}
+.jx .access .filled progress::-webkit-progress-value{background:#101b45;border-radius:99px}
+.jx .access .filled progress::-moz-progress-bar{background:#101b45;border-radius:99px}

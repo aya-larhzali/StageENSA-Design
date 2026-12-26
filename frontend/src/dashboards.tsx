@@ -1,0 +1,174 @@
+import { useState } from 'react'
+import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, YAxis, ResponsiveContainer, Tooltip, XAxis } from 'recharts'
+import { api, apiUrl } from './api'
+import type { Page } from './api'
+import type { Application } from './internships'
+import type { Convention } from './conventions'
+import type { DefenseList } from './defenses'
+import { EmptyState, Feedback, Field, Loading, useAction, useData } from './ui'
+
+type Year = { id: number; libelle: string; active: boolean; cloturee: boolean }
+type Category = { libelle: string; nombre: number }
+type Coordinator = { offres: number; etudiants: number; places: number; tauxPlacement: number; conventionsEnAttente: number;
+  secteurs: Category[]; villes: Category[]; encadrants: Category[]; peutCloturer: boolean }
+type Parameter = { cle: string; description: string; valeurNumerique: number; unite: string }
+type Company = { offresActives: number; candidaturesRecues: number; entretiensAVenir: number; stagiaires: number }
+type Teacher = { etudiantsEncadres: number; rapportsDisponibles: number; soutenancesAVenir: number; notesASaisir: number }
+const date = new Intl.DateTimeFormat('fr-MA',{dateStyle:'medium',timeStyle:'short',timeZone:'Africa/Casablanca'})
+const decimal = new Intl.NumberFormat('fr-MA', { maximumFractionDigits: 2 })
+
+function Indicators({ items }: { items: {label: string; value: number; route: string}[] }) {
+  return <div className="indicator-grid">{items.map(item =>
+    <a className="card indicator" href={'#' + item.route} key={item.label}>
+      <span>{item.label}</span><strong>{decimal.format(item.value)}</strong><span aria-hidden="true">↗</span>
+    </a>)}</div>
+}
+
+function DashboardList({ title, href, action, items, loading, error, empty }: {
+  title: string; href: string; action: string; items?: { href: string; label: string; detail: string }[];
+  loading: boolean; error?: string; empty: string;
+}) {
+  return <section className="card dashboard-panel">
+    <div className="section-heading"><h2>{title}</h2><a href={href}>{action}</a></div>
+    {loading && <Loading />}
+    <Feedback error={error} />
+    {items && (items.length ? <ul className="dashboard-list">{items.map(item => <li key={item.href}>
+      <div className="dashboard-line"><a href={item.href}>{item.label}</a><small>{item.detail}</small></div>
+    </li>)}</ul> : <EmptyState>{empty}</EmptyState>)}
+  </section>
+}
+
+export function CompanyDashboard() {
+  const result = useData<Company>('/dashboard/company')
+  const records = useData<Page<Application>>('/applications?page=0')
+  const data = result?.data
+  return <><Feedback error={result?.error} />{!result && <Loading>Chargement de l’activité de recrutement…</Loading>}
+    {data && <Indicators items={[
+    {label:'Offres actives',value:data.offresActives,route:'offres'},
+    {label:'Candidatures reçues',value:data.candidaturesRecues,route:'candidatures'},
+    {label:'Entretiens à venir',value:data.entretiensAVenir,route:'candidatures'},
+    {label:'Stagiaires avec convention signée',value:data.stagiaires,route:'conventions'},
+    ]} />}
+    <DashboardList title="Candidatures" href="#candidatures" action="Voir toutes les candidatures" loading={!records}
+      error={records?.error} empty="Vous n’avez reçu aucune candidature."
+      items={records?.data?.content.slice(0, 4).map(item => ({ href: `#candidatures/${item.id}`,
+        label: item.offre, detail: item.entretien ? `${item.etudiant} · Entretien le ${date.format(new Date(item.entretien.dateHeure))}` : item.etudiant }))} />
+  </>
+}
+
+export function TeacherDashboard() {
+  const result = useData<Teacher>('/dashboard/teacher')
+  const conventions = useData<Page<Convention>>('/conventions?page=0')
+  const defenses = useData<DefenseList>('/defenses?page=0')
+  const data = result?.data
+  return <><Feedback error={result?.error} />{!result && <Loading>Chargement de l’activité pédagogique…</Loading>}
+    {data && <Indicators items={[
+    {label:'Étudiants encadrés',value:data.etudiantsEncadres,route:'conventions'},
+    {label:'Rapports à consulter',value:data.rapportsDisponibles,route:'conventions'},
+    {label:'Soutenances à venir',value:data.soutenancesAVenir,route:'soutenances'},
+    {label:'Notes à saisir',value:data.notesASaisir,route:'soutenances'},
+    ]} />}
+    <div className="dashboard">
+      <DashboardList title="Dossiers encadrés" href="#conventions" action="Voir les stages" loading={!conventions}
+        error={conventions?.error} empty="Aucun dossier d’encadrement disponible."
+        items={conventions?.data?.content.slice(0, 4).map(item => ({ href: `#conventions/${item.id}`,
+          label: item.etudiant, detail: item.entreprise }))} />
+      <DashboardList title="Calendrier et jurys" href="#soutenances" action="Voir le calendrier" loading={!defenses}
+        error={defenses?.error} empty="Aucune soutenance à afficher."
+        items={defenses?.data?.contenu.slice(0, 4).map(item => ({ href: `#soutenances/${item.id}`,
+          label: item.etudiant, detail: `${date.format(new Date(item.dateHeureDebut))} · ${item.salle.code}` }))} />
+    </div>
+  </>
+}
+
+
+function Histogram({ title, items }: { title: string; items: Category[] }) {
+  const height = 260
+  if (items.length && /secteur/i.test(title)) return <section className="card dashboard-panel chart-card"><h2>{title}</h2>
+    <div role="img" aria-label={items.map(i => `${i.libelle} : ${i.nombre}`).join(', ')} style={{ height: 280 }}><ResponsiveContainer><PieChart>
+      <Pie data={items} dataKey="nombre" nameKey="libelle" innerRadius={55} outerRadius={90} paddingAngle={2}>
+        {items.map((item, i) => <Cell key={item.libelle} fill={['#101b45', '#f5b82e', '#7dd3fc', '#fcd97a', '#64749f', '#bfdbfe'][i % 6]} />)}</Pie>
+      <Tooltip /><Legend /></PieChart></ResponsiveContainer></div></section>
+  return <section className="card dashboard-panel chart-card"><h2>{title}</h2>
+    {items.length ? <div role="img" aria-label={items.map(i => `${i.libelle} : ${i.nombre}`).join(', ')} style={{ height }}>
+      <ResponsiveContainer><BarChart data={items} layout="vertical" margin={{ right: 32 }}>
+        <CartesianGrid horizontal={false} stroke="var(--sh-border)" />
+        <XAxis type="number" hide allowDecimals={false} /><YAxis type="category" dataKey="libelle" width={130} tickLine={false} axisLine={false} stroke="var(--sh-muted)" fontSize={12} />
+        <Tooltip cursor={{ fill: 'var(--sh-soft)' }} />
+        <Bar dataKey="nombre" name="Total" radius={8} barSize={22} label={{ position: 'right', fill: 'var(--sh-muted)', fontSize: 12 }}>
+          {items.map((item, i) => <Cell key={item.libelle} fill={i % 2 ? '#f5b82e' : '#101b45'} />)}</Bar>
+      </BarChart></ResponsiveContainer></div> : <EmptyState>Aucune donnée pour cette année.</EmptyState>}
+  </section>
+}
+
+export function CoordinatorDashboard() {
+  const [yearId, setYear] = useState('')
+  const [revision, refresh] = useState(0)
+  const years = useData<Year[]>('/referentials/academic-years',revision)
+  const selected = yearId || String((years?.data?.find(y => y.active) ?? years?.data?.[0])?.id ?? '')
+  const year = years?.data?.find(y => String(y.id) === selected)
+  const dashboard = useData<Coordinator>(selected ? '/dashboard/coordinator?anneeId=' + selected : null,revision)
+  const action = useAction()
+  const data = dashboard?.data
+  return <>
+    <section className="card dashboard-panel"><div className="section-heading"><h2>Indicateurs de la filière</h2>
+      <label>Année universitaire<select value={selected} onChange={event => setYear(event.currentTarget.value)}>
+        {!years?.data?.length && <option value="">Aucune année</option>}
+        {years?.data?.map(y => <option key={y.id} value={y.id}>{y.libelle}{y.cloturee ? ' · archivée' : ''}</option>)}
+      </select></label></div>
+      <Feedback error={years?.error || dashboard?.error} />
+      {(!years || (selected && !dashboard)) && <Loading>Chargement des indicateurs…</Loading>}
+      {data && <><div className="coordinator-metrics">
+        <div><span>Taux de placement</span><strong>{decimal.format(data.tauxPlacement)} %</strong>
+          <small>{decimal.format(data.places)} sur {decimal.format(data.etudiants)} étudiants avec convention signée</small></div>
+        <div><a href="#offres">Offres de la filière</a><strong>{decimal.format(data.offres)}</strong></div>
+        <div><a href="#conventions">Conventions en attente</a><strong>{decimal.format(data.conventionsEnAttente)}</strong></div>
+      </div>
+        <details className="help-tip"><summary>Calcul du taux de placement</summary>
+          <p>Part des étudiants de la filière qui ont une convention signée pour l’année sélectionnée.</p></details>
+        <div className="actions export-actions">
+          {[['students-without-internship','Étudiants sans stage'], ['conventions','Conventions'], ['defenses','Soutenances']].map(([key,label]) =>
+            <a key={key} href={apiUrl('/exports/' + key + '?anneeId=' + selected)}>{label} (CSV)</a>)}
+        </div></>}
+      {year?.cloturee && <p>Année archivée en lecture seule.</p>}
+      {year && !year.cloturee && data?.peutCloturer && <details><summary>Clôturer cette année pour toutes les filières</summary>
+        <form className="inline-form" onSubmit={event => {
+          event.preventDefault()
+          const motif = new FormData(event.currentTarget).get('motif')
+          void action.run(async () => {
+            await api('/academic-years/' + selected + '/close','POST',{motif})
+            refresh(value => value + 1)
+          }, 'Année clôturée.')
+        }}><Field name="motif" label="Motif de la clôture définitive" maxLength={500} required />
+          <button disabled={action.busy}>Confirmer la clôture</button>
+        </form></details>}
+      {action.feedback}
+    </section>
+    {data && <div className="dashboard coordinator-charts">
+      <Histogram title="Offres par secteur" items={data.secteurs} />
+      <Histogram title="Offres par ville" items={data.villes} />
+      <Histogram title="Charge d’encadrement" items={data.encadrants} />
+    </div>}
+  </>
+}
+
+export function ParametersPage() {
+  const [revision, refresh] = useState(0)
+  const result = useData<Parameter[]>('/parameters',revision)
+  const action = useAction()
+  return <section className="card"><h2>Règles paramétrables</h2>
+    <Feedback error={result?.error} />{action.feedback}
+    {result?.data?.map(parameter => <form className="inline-form" key={parameter.cle + revision} onSubmit={event => {
+      event.preventDefault()
+      const value = Number(new FormData(event.currentTarget).get('valeur'))
+      void action.run(async () => {
+        await api('/parameters/' + parameter.cle,'PUT',{valeurNumerique:value})
+        refresh(n => n + 1)
+      }, 'Paramètre enregistré.')
+    }}>
+      <label>{parameter.description} ({parameter.unite})
+        <input name="valeur" type="number" min="0.01" step="0.01" defaultValue={parameter.valeurNumerique} required />
+      </label><button disabled={action.busy}>Enregistrer</button>
+    </form>)}
+  </section>
+}

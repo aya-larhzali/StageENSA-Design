@@ -1,0 +1,32 @@
+/* Espace connecté : thème neutre inspiré de shadcn/ui */
+html #root{--sh-bg:#fafafa;--sh-card:#fff;--sh-fg:#09090b;--sh-muted:#71717a;--sh-border:#e4e4e7;--sh-soft:#f4f4f5;--sh-primary:#18181b;--sh-on:#fafafa;--sh-chart:#27272a}
+html.dark #root{--sh-bg:#09090b;--sh-card:#111113;--sh-fg:#fafafa;--sh-muted:#a1a1aa;--sh-border:#27272a;--sh-soft:#1c1c1f;--sh-primary:#fafafa;--sh-on:#18181b;--sh-chart:#e4e4e7}
+html #root .workspace-body{background:var(--sh-bg);color:var(--sh-fg)}
+html #root .sidebar{background:var(--sh-card);border:0;border-inline-end:1px solid var(--sh-border)}
+html #root .sidebar :is(.brand,nav a){color:var(--sh-fg)}
+html #root .sidebar :is(.nav-group > span,p){color:var(--sh-muted);border-color:var(--sh-border)}
+html #root .sidebar .nav-group::before{display:none}
+html #root .sidebar nav{gap:1.25rem}
+html #root .sidebar nav a{border-radius:8px;min-height:2.5rem;box-shadow:none;transform:none}
+html #root .sidebar nav a .icon{background:transparent;border:0;color:inherit}
+html #root .sidebar nav a:is(:hover,[aria-current="page"]){background:var(--sh-soft);color:var(--sh-fg);box-shadow:none}
+html #root .sidebar .menu-toggle{background:var(--sh-primary);color:var(--sh-on)}
+html #root .workspace-header{position:sticky;top:0;margin:0;border:0;border-bottom:1px solid var(--sh-border);border-radius:0;box-shadow:none;background:var(--sh-card)}
+html #root .workspace-header .header-notice{background:var(--sh-card);color:var(--sh-fg);border:1px solid var(--sh-border);border-radius:8px;box-shadow:none}
+html #root .workspace-header .profile-menu > summary{border-radius:8px;border-color:var(--sh-border);box-shadow:none}
+html #root .workspace-main .page-heading{background:transparent;border:0;box-shadow:none;border-radius:0;padding:0;min-height:0;color:var(--sh-fg)}
+html #root .workspace-main .page-heading::after{display:none}
+html #root .workspace-main .page-heading :is(h1,p,a){color:var(--sh-fg)}
+html #root .workspace-main .page-heading h1{font-size:1.9rem;letter-spacing:-.025em}
+html #root .workspace-main .workspace-overview p{color:var(--sh-muted)}
+html #root .workspace-main .card{background:var(--sh-card);color:var(--sh-fg);border:1px solid var(--sh-border);border-radius:12px;box-shadow:0 1px 3px #0000000f;margin-top:0}
+html #root .workspace .card:has(form)::before{display:none}
+html #root .workspace-main :is(.indicator,.coordinator-metrics > div){background:var(--sh-card);border:1px solid var(--sh-border);border-radius:12px;box-shadow:0 1px 3px #0000000f}
+html #root .workspace-main :is(.indicator,.coordinator-metrics > div) :is(span,a,strong){color:var(--sh-fg)}
+html #root .workspace-main :is(.indicator,.coordinator-metrics > div) small{color:var(--sh-muted)}
+html #root .workspace-main :is(h2,h3){color:var(--sh-fg)}
+html #root .workspace-main th{background:var(--sh-soft);color:var(--sh-muted)}
+html #root .workspace-main table{border-color:var(--sh-border)}
+html #root .workspace-main .empty-state{background:transparent;border:1px dashed var(--sh-border);border-radius:8px;text-align:center;color:var(--sh-muted);padding:2.5rem 1rem}
+html #root .workspace button:not(.secondary):not(.sidebar button):not(th button){background:var(--sh-primary);color:var(--sh-on);border-radius:8px;box-shadow:none}
+html #root .workspace-main a:not(.indicator){text-underline-offset:3px}

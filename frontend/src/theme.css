@@ -1,0 +1,62 @@
+/* Marine et or */
+html:not(.dark) #root{--sh-chart:#101b45}
+html.dark #root{--sh-chart:#f5b82e}
+html:not(.dark) #root .sidebar{background:#101b45;border:0}
+html:not(.dark) #root .sidebar :is(.brand,nav a,.nav-group > span,p){color:#fff}
+html #root .sidebar nav a[aria-current="page"]{background:#f5b82e;color:#101b45}
+html #root .sidebar nav a:hover:not([aria-current]){background:#ffffff1a;color:inherit}
+html #root .workspace-main :is(.indicator,.coordinator-metrics > div){background:#101b45;border:0}
+html #root .workspace-main :is(.indicator,.coordinator-metrics > div) :is(span,a,strong,small,p){color:#fff}
+html #root .workspace-main :is(.indicator,.coordinator-metrics > div) strong{color:#f5b82e}
+
+/* Formulaires : carreau blanc, deux colonnes */
+html #root .workspace-main .card:has(form){border-radius:16px;padding:clamp(1.25rem,4vw,2.75rem)}
+html #root .workspace-main form .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1.1rem}
+html #root .workspace-main form label:has(textarea){grid-column:1/-1}
+html #root .workspace-main form :is(input:not([type=checkbox],[type=radio]),select,textarea){background:var(--sh-card);color:var(--sh-fg);border:1px solid var(--sh-border);border-radius:8px;min-height:3rem;padding:.7rem 1rem;box-shadow:none}
+html #root .workspace-main form :is(input,select,textarea):focus{border-color:#f5b82e;box-shadow:0 0 0 3px #f5b82e40}
+html #root .workspace-main form > button:not(.secondary){width:100%;min-height:3.2rem;background:#f5b82e;color:#101b45}
+
+/* Connexion : relief doux */
+html #root .jx .access .card{background:#ecf0f3;color:#101b45;border:0;border-radius:18px;box-shadow:12px 12px 28px #8fa0bd66,-10px -10px 24px #fff;padding:2.25rem}
+html #root .jx .access .card input:not([type=checkbox]){background:#ecf0f3;color:#101b45;border:0;border-radius:99px;min-height:3rem;padding:.7rem 1.2rem;box-shadow:inset 4px 4px 8px #8fa0bd66,inset -4px -4px 8px #fff}
+html #root .jx .access .card button[type=submit]{background:#101b45;color:#fff;border-radius:99px;min-height:3rem;box-shadow:6px 6px 14px #8fa0bd80}
+
+/* Informations : fil d’étapes */
+html #root .workspace-main dl{display:grid;grid-template-columns:1fr;gap:0}
+html #root .workspace-main dl > div{position:relative;padding:0 0 1.25rem 2.5rem;border:0;background:none}
+html #root .workspace-main dl > div::before{content:"";position:absolute;left:0;top:.15rem;width:1rem;height:1rem;border-radius:50%;border:3px solid #f5b82e;background:var(--sh-card)}
+html #root .workspace-main dl > div:not(:last-child)::after{content:"";position:absolute;left:.6rem;top:1.6rem;bottom:.2rem;width:2px;background:var(--sh-border)}
+
+/* Score et dates limites */
+.match{display:flex;gap:1rem;align-items:center}.match small{display:block;color:var(--sh-muted)}
+.match .ring{flex:none;display:grid;place-items:center;width:4.2rem;height:4.2rem;border-radius:50%}
+.match .ring b{display:grid;place-items:center;width:3.2rem;height:3.2rem;border-radius:50%;background:var(--sh-card)}
+.deadline{--c:#15803d;font-weight:700;color:var(--sh-fg)}.deadline.soon{--c:#d97706}.deadline.urgent{--c:#dc2626}.deadline.closed{--c:#71717a}
+.deadline i{display:block;height:6px;margin-top:.35rem;border-radius:9px;background:var(--sh-soft);overflow:hidden}
+.deadline b{display:block;height:100%;background:var(--c)}
+.deadline span::before{content:"";display:inline-block;width:.6rem;height:.6rem;margin-inline-end:.4rem;border-radius:50%;background:var(--c)}
+
+/* Formulaires : crème et terracotta (priorité renforcée sur les anciennes règles) */
+html #root#root .workspace-main .card:has(form){background:#fff;color:#101b45;border:1px solid #dbe4f5;border-radius:22px;box-shadow:0 18px 45px #101b4512}
+html #root#root .workspace-main .card:has(form) :is(h2,h3){font-family:Georgia,serif;font-weight:400;color:#101b45}
+html #root#root .workspace-main .card form label,html #root#root .workspace-main .card form legend{color:#101b45}
+html #root#root .workspace-main .card form :is(input:not([type=checkbox],[type=radio]),select,textarea){background:#fff;color:#101b45;border:1.5px solid #dbe4f5;border-radius:16px;min-height:3.4rem}
+html #root#root .workspace-main .card form :is(input,select,textarea):focus{border-color:#101b45;box-shadow:0 0 0 4px #101b4526}
+html #root#root .workspace-main .card form :is(input,textarea):user-valid{border-color:#3d7a50}
+html #root#root .workspace-main .card form :is(input,textarea):user-invalid{border-color:#b3261e}
+html #root#root .workspace-main .card form fieldset{border:1px solid #dbe4f5;border-radius:18px}
+html #root#root .workspace-main .card form fieldset label{padding:.5rem .9rem;border:1.5px solid #dbe4f5;border-radius:99px;min-height:44px}
+html #root#root .workspace-main .card form label:has(input[type=checkbox]:checked){border-color:#101b45;background:#101b4514}
+html #root#root .workspace-main .card form input[type=checkbox]{accent-color:#101b45}
+html #root#root .workspace-main .card form button:not(.secondary){background:#101b45;color:#fff;border-radius:16px;min-height:3.2rem}
+
+/* Inscription et connexion : bleu et jaune */
+html #root#root .jx .access .card{background:#fff;color:#101b45;border-top:6px solid #f5b82e;border-radius:22px;box-shadow:0 20px 50px #101b4524}
+html #root#root .jx .access .card h3{margin:.8rem 0 0;padding-inline-start:.7rem;border-inline-start:4px solid #f5b82e;font-size:1.05rem}
+html #root#root .jx .access .card :is(input,select):not([type=checkbox]){background:#f4f7ff;color:#101b45;border:1.5px solid #cfd9ee;border-radius:14px;min-height:3rem;box-shadow:none}
+html #root#root .jx .access .card :is(input,select):focus{background:#fff;border-color:#101b45;box-shadow:0 0 0 4px #101b452e;outline:0}
+html #root#root .jx .access .card input:user-invalid{border-color:#b3261e;background:#fff5f4}
+html #root#root .jx .access .card button[type=submit],html #root#root .jx .access .card form > button{width:100%;background:#101b45;color:#fff;border-radius:14px;min-height:3.2rem;box-shadow:0 5px 0 #f5b82e}
+.jx .access .wide{grid-column:1/-1}.jx .access .wide label{display:grid;gap:.4rem}.jx .access .wide small{display:block;margin-top:.35rem;color:#56648c}
+.filled{display:grid;gap:.35rem;font-size:.9rem}.filled progress{width:100%;height:8px;accent-color:#f5b82e}

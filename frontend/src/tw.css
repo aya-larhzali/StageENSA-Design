@@ -1,0 +1,5 @@
+/* Sans preflight : les pages existantes ne changent pas */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+.sb{--surface-sb:#fff;--ink-sb:#101b45;--mute-sb:#56648c;--line-sb:#dbe4f5}
+html.dark .sb{--surface-sb:#151c30;--ink-sb:#eef2ff;--mute-sb:#a5b0d0;--line-sb:#2b3658}

@@ -1,0 +1,75 @@
+# StageENSA 1.0.0
+
+StageENSA gère les stages et PFE de l’ENSA Khouribga. Le JAR Spring Boot sert l’interface React et l’API `/api/v1` avec Tomcat embarqué. Flyway versionne le schéma MySQL. Utiliser Docker Compose pour démarrer les services ensemble, ou Maven Wrapper pour produire `target/stageensa.jar` depuis les sources.
+
+Les résultats de validation du dépôt et l’empreinte du JAR figurent dans le [rapport de nettoyage](CLEANUP_REPORT.md). L’[ADR-002](docs/adr/ADR-002-standalone-maven.md) consigne la décision d’architecture.
+
+## 1. Docker Compose
+
+Installer Docker avec Compose et le mode conteneurs Linux. Copier `.env.example` vers `.env` avec `Copy-Item .env.example .env` sous PowerShell ou `cp .env.example .env` sous Linux et macOS. Définir les deux mots de passe MySQL. Pour provisionner le premier coordinateur sur une base vide, renseigner les champs `STAGEENSA_BOOTSTRAP_*` et régler `STAGEENSA_BOOTSTRAP_ENABLED=true`. Le mot de passe du coordinateur doit compter au moins 12 caractères et au plus 72 octets UTF-8. Après la création du compte, désactiver le bootstrap dans `.env` et relancer Compose pour appliquer la configuration.
+
+```sh
+docker compose up --build -d --wait
+docker compose ps
+```
+
+Ouvrir [StageENSA](http://localhost:8080/) et vérifier la disponibilité sur [Actuator](http://localhost:8080/actuator/health). Pour diagnostiquer le démarrage, utiliser `docker compose logs -f app`. Compose conserve MySQL dans `mysql-data` et les PDF dans `stageensa-documents`. Utiliser `docker compose down` pour arrêter les conteneurs en conservant leurs volumes.
+
+Pour la démo, régler `STAGEENSA_MAIL_ENABLED=true` dans `.env`, puis lancer `docker compose --profile demo up --build -d --wait`. Mailpit réceptionne les e-mails de test sur le réseau Compose. Sa boîte est consultable sur [Mailpit](http://localhost:8025/).
+
+## 2. JAR autonome
+
+Utiliser Java 25 et MySQL 26.10.0. Créer une base vierge avec `CREATE DATABASE stageensa CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;` et un compte dédié doté des droits sur ce schéma. Flyway applique les huit scripts au démarrage. Hibernate valide ensuite le schéma. Renseigner les variables dans l’environnement du processus ou copier `config/stageensa-local.properties.example` vers `config/stageensa-local.properties` puis charger ce fichier privé avec `--spring.config.additional-location=file:./config/stageensa-local.properties`.
+
+| Variable | Valeur attendue |
+|---|---|
+| `STAGEENSA_DB_URL` | URL JDBC. Exemple local `jdbc:mysql://localhost:3306/stageensa?connectionTimeZone=UTC`. En production, configurer TLS avec vérification d’identité selon le serveur MySQL. |
+| `STAGEENSA_DB_USER`, `STAGEENSA_DB_PASSWORD` | Identifiants du compte MySQL dédié. |
+| `STAGEENSA_UPLOAD_DIR` | Répertoire privé persistant accessible en lecture et en écriture à l’utilisateur Java. |
+| `SERVER_PORT`, `SERVER_CONTEXT_PATH` | Port et préfixe URL facultatifs. Par défaut, port 8080 à la racine. |
+| `SPRING_PROFILES_ACTIVE` | `dev` par défaut. Utiliser `prod` derrière HTTPS pour imposer le cookie Secure et désactiver OpenAPI. |
+| `STAGEENSA_SMTP_HOST`, `STAGEENSA_SMTP_PORT` | Serveur SMTP et port. Activer l’envoi avec `STAGEENSA_MAIL_ENABLED=true`. |
+| `STAGEENSA_SMTP_USERNAME`, `STAGEENSA_SMTP_PASSWORD` | Identifiants SMTP si requis. |
+| `STAGEENSA_SMTP_AUTH`, `STAGEENSA_SMTP_STARTTLS` | Activer l’authentification et STARTTLS si le serveur le demande. |
+
+```sh
+java -jar target/stageensa.jar
+```
+
+Le JAR inclut les fichiers React. La sonde `GET /actuator/health` communique l’état sans détail interne. Le profil `dev` sert OpenAPI sur `/v3/api-docs` et Swagger UI sur `/swagger-ui.html`.
+
+### Reprise d’une base v7
+
+1. Arrêter les écritures. Pour un transfert logique entre instances sans reprise de réplication, sauvegarder MySQL avec `mysqldump --single-transaction --no-tablespaces --set-gtid-purged=OFF` via un fichier client privé. Copier intégralement le répertoire des documents en conservant les noms et calculer les empreintes des sauvegardes.
+2. Restaurer la sauvegarde SQL sur la même version MySQL dans une base dédiée, par exemple `stageensa_v7_copy`. Restaurer les fichiers dans un répertoire indépendant et comparer les empreintes. Utiliser les variables du runtime pour désigner cette copie.
+3. Sur le même MySQL, initialiser une base de référence vierge par un démarrage normal du JAR. Renseigner ensuite `STAGEENSA_BASELINE_REFERENCE_URL`, `STAGEENSA_BASELINE_REFERENCE_USER` et `STAGEENSA_BASELINE_REFERENCE_PASSWORD` vers cette référence.
+4. Vérifier les définitions SQL et appliquer le baseline pendant la fenêtre sans écritures. Comparer également les référentiels et les comptes, les notes et les documents attendus avec la sauvegarde.
+5. Redémarrer le JAR sur la copie et valider la recette avant toute bascule. Conserver l’original et sa sauvegarde.
+
+```sh
+java -jar target/stageensa.jar --check-legacy-v7
+java -jar target/stageensa.jar --baseline-legacy-v7
+java -jar target/stageensa.jar
+```
+
+Le contrôle v7 compare la définition des 35 tables, leurs colonnes, index et contraintes, en ignorant les compteurs d’auto-incrément. Si une définition diffère, déterminer la version et l’écart à partir des scripts `backend/src/main/resources/db/migration`. Corriger la copie avec une migration contrôlée et reprendre le contrôle. Flyway garde le baseline automatique désactivé.
+
+## 3. Développement et tests
+
+Installer Java 25 et Node 22 avec npm. Le Maven Wrapper télécharge Maven et les dépendances. Le build coordonné exécute `npm ci` puis `npm run build` et produit `target/stageensa.jar`.
+
+| Commande | Windows (PowerShell) | Linux/macOS |
+|---|---|---|
+| Build et tests isolés | `.\mvnw.cmd clean verify` | `./mvnw clean verify` |
+| Démarrer Spring Boot | `.\mvnw.cmd -Dfrontend.skip=true spring-boot:run` | `./mvnw -Dfrontend.skip=true spring-boot:run` |
+| Démarrer Vite dans un autre terminal | `npm.cmd --prefix frontend ci`, puis `npm.cmd --prefix frontend run dev` | `npm --prefix frontend ci`, puis `npm --prefix frontend run dev` |
+| Tests MySQL | `.\mvnw.cmd -Pmysql-integration verify` | `./mvnw -Pmysql-integration verify` |
+| Tests frontend | `npm.cmd --prefix frontend test` | `npm --prefix frontend test` |
+
+Le proxy Vite transmet `/api` au port 8080. Ajuster `STAGEENSA_VITE_BACKEND` et `SERVER_CONTEXT_PATH` si nécessaire. L’option `-Dfrontend.skip=true` sert au développement du backend et à Docker, qui fournit son propre `frontend/dist`.
+
+Pour les tests MySQL, fournir une base vierge dédiée nommée `stageensa_test` et renseigner `STAGEENSA_TEST_DB_URL`, `STAGEENSA_TEST_DB_USER` et `STAGEENSA_TEST_DB_PASSWORD`. Flyway crée son schéma. Sur l’instance isolée, le compte de test doit pouvoir lire `performance_schema.data_lock_waits`, `performance_schema.data_locks` et `performance_schema.threads` pour observer les verrous. Les rapports Java se trouvent dans `target/surefire-reports` et `target/failsafe-reports`.
+
+Le scénario navigateur `node scripts/verify-stageensa-ui.cjs` utilise quatre comptes fictifs, un PDF de test et la variable `STAGEENSA_RECETTE_URL`. Il écrit ses captures dans `output/playwright/recette` par défaut. Voir les variables du script et les données de recette dans le [scénario de démonstration](docs/DEMO_SCENARIO.md).
+
+Les résultats de livraison, les exigences académiques et les preuves de robustesse sont consignés dans le [rapport de recette finale](docs/reports/FINAL_ACCEPTANCE_REPORT.md). L’empreinte du JAR assemblé se vérifie avec `Get-FileHash target/stageensa.jar` sous Windows et `shasum -a 256 target/stageensa.jar` sous Linux ou macOS.
